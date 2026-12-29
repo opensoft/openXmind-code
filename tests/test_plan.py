@@ -61,6 +61,22 @@ class PlannerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plan(self.review)
 
+    def test_exact_and_tree_matches_preserve_late_refusal(self):
+        params = self.api["parameters"]
+        params["protected_paths"] = ["a", "api/item.py"]
+        self.assertTrue(plan(self.review)["conditions"][0]["held"])
+        for match in ("api/item.py", "api/**"):
+            params["protected_paths"] = [match, "api"]
+            with self.assertRaisesRegex(ValueError, "predicate_parameters_malformed"):
+                plan(self.review)
+
+    def test_full_listing(self):
+        self.facts.update(changed_files_total=3000, changed_paths_entry_count=3000,
+                          changed_paths=[f"item/{i:04}" for i in range(6000)])
+        self.api["parameters"]["protected_paths"] = [f"no/{i}" for i in range(255)] + ["item/5999"]
+        self.review["conditions"] = [self.api] * 64
+        self.assertEqual(plan(self.review)["required_seats"], ["owner", "api"])
+
     def test_roster_limits(self):
         for seats in ([""], ["a", "a"], ["b c"], [str(i) for i in range(64)]):
             with self.assertRaises(ValueError):

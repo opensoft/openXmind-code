@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from dataclasses import dataclass
 from typing import Any, Mapping
+
 
 class Refused(ValueError):
     """A refusal under the family's closed vocabulary.
@@ -73,8 +75,11 @@ def valid_path(path):
         return False
     if any(ord(char) < 32 or ord(char) == 127 for char in path):
         return False
-    return (len(path.encode("utf-8")) <= 4096
-            and all(part not in {"", ".", ".."} for part in path.split("/")))
+    try:
+        length = len(path.encode("utf-8"))
+    except UnicodeEncodeError:
+        return False
+    return length <= 4096 and all(part not in {"", ".", ".."} for part in path.split("/"))
 
 
 def pattern_is_valid(pattern: Any) -> bool:
@@ -88,12 +93,24 @@ def pattern_is_valid(pattern: Any) -> bool:
     return valid_path(base)
 
 
-def matches(pattern: str, path: str) -> bool:
-    """An exact pattern matches the equal path. A tree pattern matches every path
-    strictly inside its directory, and not a file at the directory's own path."""
-    if pattern.endswith(TREE_SUFFIX):
-        return path.startswith(pattern[:-len(TREE_SUFFIX)] + "/")
-    return path == pattern
+def _any_match(paths, patterns, parameter):
+    """Query the sorted facts without visiting every path per pattern."""
+    held = False
+    for pattern in patterns:
+        tree = pattern.endswith(TREE_SUFFIX)
+        root = pattern[:-len(TREE_SUFFIX)] if tree else pattern
+        inside = root + "/"
+        i = bisect_left(paths, inside)
+        descendant = i < len(paths) and paths[i].startswith(inside)
+        if tree:
+            held |= descendant
+        elif descendant:
+            # A later malformed pattern must still override an earlier match.
+            raise Refused("predicate_parameters_malformed", parameter)
+        else:
+            j = bisect_left(paths, root)
+            held |= j < len(paths) and paths[j] == root
+    return held
 
 
 def check_condition(predicate: Any, input_contract: Any, parameters: Any) -> None:
@@ -126,7 +143,7 @@ def _fact_is_well_typed(fact: str, value: Any) -> bool:
 def evaluate(predicate: str, parameters: Mapping[str, Any], facts: Any) -> bool:
     """E2 step 10's evaluation of one condition over the AUTHORITATIVE facts.
 
-    The condition has already passed `check_condition`. Order: evaluability (a
+    The condition has already passed `check_condition`. Paths are sorted. Order: evaluability (a
     read fact absent or outside the contract, then completeness: the entry count
     equals a total of at most 3000, and the path list holds one to two paths per
     entry), then the bare-directory evidence rule, then the decision.
@@ -146,14 +163,7 @@ def evaluate(predicate: str, parameters: Mapping[str, Any], facts: Any) -> bool:
         # a rename, so a complete listing of n entries carries n to 2n paths.
         if not count <= len(facts["changed_paths"]) <= 2 * count:
             raise Refused("condition_unevaluable", "changed_paths")
-    paths = facts[spec.path_fact]
-    patterns = parameters[spec.parameter]
-    for pattern in patterns:
-        if not pattern.endswith(TREE_SUFFIX):
-            inside = pattern + "/"
-            if any(path.startswith(inside) for path in paths):
-                raise Refused("predicate_parameters_malformed", spec.parameter)
-    return any(matches(pattern, path) for pattern in patterns for path in paths)
+    return _any_match(facts[spec.path_fact], parameters[spec.parameter], spec.parameter)
 
 
 def expected_roster(standing_seats, conditions) -> list:

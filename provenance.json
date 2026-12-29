@@ -30,7 +30,7 @@
       "source": "scripts/council_convening/predicates.py",
       "destination": "src/openxmind/council.py",
       "sha256": "4932693902280b2229e2c0d082440f16dede02481341dce16dd89291f4e9f18d",
-      "mode": "two predicates, local normalized path check in place of the schema loader"
+      "mode": "two predicates with sorted path lookup, local normalized path check in place of the schema loader"
     },
     {
       "source": "scripts/council_convening/resolution.py",

@@ -120,7 +120,7 @@ def decide(req):
     ensure(set(req) == {"table", "edition", "digest", "state", "policy"})
     name = req["table"]
     ensure(name == 'tracking' and type(req["edition"]) is int and req["edition"] == 1)
-    raw = Path(__file__).with_name("data").joinpath(name + ".json").read_bytes()
+    raw = Path(__file__).with_name("data").joinpath("tracking.json").read_bytes()
     ensure(req["digest"] == DIGEST)
     if hashlib.sha256(raw).hexdigest() != DIGEST:
         raise RuntimeError("table")

@@ -73,6 +73,31 @@ class TrackingTests(unittest.TestCase):
                 if entry["destination"].endswith(".json"):
                     self.assertEqual((DATA / Path(entry["destination"]).name).read_bytes(), raw)
 
+    def test_wire_limit_and_duplicate_valid_section(self):
+        section = json.dumps(example()["review"]).encode()
+        member = b'"review":' + section
+        single = b"{" + member + b"}"
+        padded = single.ljust(1048576, b" ")
+        self.assertEqual(assess(padded)["review"]["required_seats"], ["owner", "api"])
+        for invalid in (padded + b" ", b"{" + member + b"," + member + b"}"):
+            with self.assertRaises(ValueError):
+                assess(invalid)
+
+    def test_invalid_unicode_is_not_echoed(self):
+        for key in ("facts", "patterns"):
+            review = example()["review"]
+            bad = ["marker/\ud800"]
+            if key == "facts":
+                review["facts"]["pr_facts"]["changed_paths"] = bad
+            else:
+                review["conditions"][0]["parameters"]["protected_paths"] = bad
+            raw = json.dumps({"review": review}).encode()
+            for function, value in [(assess, raw), (openxmind.plan, review)]:
+                with self.assertRaises(ValueError) as refused:
+                    function(value)
+                self.assertNotIn("marker", repr(refused.exception))
+                self.assertNotIn("marker", repr(refused.exception.args))
+
     def test_strict_input(self):
         for raw in [b"", b"null", b"[]", b"{}", b"\xff", b'{"review":{},"review":{}}',
                     b"[" * 2000, b" " * 1048577, b'{"tracking":-0}', b'{"review":1.2}',
