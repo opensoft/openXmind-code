@@ -1,0 +1,48 @@
+{
+  "repository": "opensoft/openXfactory",
+  "commit": "ed60878274c7373866a3667e2ed9f5613af18ec8",
+  "files": [
+    {
+      "source": "LICENSE",
+      "destination": "LICENSE",
+      "sha256": "63fdba9c0f49d9b5dd1705c412ab68a03da66856d53707c03459df8ee37f242b",
+      "mode": "exact"
+    },
+    {
+      "source": "scripts/headless_profile/data/tracking.json",
+      "destination": "src/openxmind/data/tracking.json",
+      "sha256": "8929a59515e1d384aa9c05cbaddabd79831f666e919732b38d4c68a9b3b3826b",
+      "mode": "exact"
+    },
+    {
+      "source": "scripts/headless_profile/data/tracking-vectors.json",
+      "destination": "src/openxmind/data/tracking-vectors.json",
+      "sha256": "b09fe8e637bb2ba57b2dff10dd6ce9810205d5cb7d04d4f0542d88f2f893d881",
+      "mode": "exact"
+    },
+    {
+      "source": "scripts/headless_profile/evaluate.py",
+      "destination": "src/openxmind/tracking.py",
+      "sha256": "8c5899979c187f600cf45cd8b139d82681b0f5a0d4ac6ce2705a76c3758709d4",
+      "mode": "tracking only, fixed digest, local API and branch trace"
+    },
+    {
+      "source": "scripts/council_convening/predicates.py",
+      "destination": "src/openxmind/council.py",
+      "sha256": "4932693902280b2229e2c0d082440f16dede02481341dce16dd89291f4e9f18d",
+      "mode": "two predicates, local normalized path check in place of the schema loader"
+    },
+    {
+      "source": "scripts/council_convening/resolution.py",
+      "destination": "src/openxmind/council.py",
+      "sha256": "9430f619423daa707bd2d830275280a36f81873fd99361ac6cba3cfd2a8beb03",
+      "mode": "expected_roster and roster_rules only"
+    },
+    {
+      "source": "scripts/council_convening/records.py",
+      "destination": "src/openxmind/council.py",
+      "sha256": "1900b01b7769b9b144f6c0a25b7c615279403f928f2688176c5f41f07000fc71",
+      "mode": "Refused adapted to ValueError for the advisory API"
+    }
+  ]
+}
