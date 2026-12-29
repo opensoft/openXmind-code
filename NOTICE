@@ -1,0 +1,6 @@
+openXmind uses public portions of opensoft/openXfactory at
+ed60878274c7373866a3667e2ed9f5613af18ec8 under the Apache License,
+Version 2.0. See LICENSE and provenance.json. The council code is reduced
+to in-memory path, predicate and roster checks. The interpreter is
+limited to tracking, pins the source table and records a decision trace.
+The source tracking table and examples retain their original bytes.

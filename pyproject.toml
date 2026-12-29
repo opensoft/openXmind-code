@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openxmind"
+version = "0.1.0.dev1"
+description = "Offline review planning and explainable intent decisions"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "provenance.json"]
+
+[project.scripts]
+openxmind = "openxmind.__main__:main"
+
+[tool.setuptools]
+packages = ["openxmind"]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+openxmind = ["data/*.json"]
